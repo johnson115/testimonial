@@ -1,0 +1,553 @@
+<!-- 
+  TESTIMONIAL SURVEY WITH GOOGLE DRIVE UPLOAD
+  
+  INSTRUCTIONS FOR USE IN GO HIGH LEVEL:
+  1. Deploy this project to Vercel (or your hosting platform)
+  2. Get your deployment URL (e.g., https://your-app.vercel.app)
+  3. Replace "YOUR_DEPLOYMENT_URL" below with your actual URL
+  4. Copy this entire HTML code and paste it into a Custom Code element in GHL
+  5. Videos will automatically upload to your Google Drive folder
+-->
+
+<div id="testimonial-widget-wrapper">
+    <style>
+        /* Scoped all styles to #testimonial-widget-wrapper to prevent conflicts with GHL styles */
+        #testimonial-widget-wrapper * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        #testimonial-widget-wrapper {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-image: url('https://assets.cdn.filesafe.space/Hcy4kjPX1ClOLRjuZzCy/media/690cef37006d9060f608c371.jpg');
+            background-position: center center;
+            background-size: cover; 
+            background-repeat: no-repeat;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            width: 100%;
+        }
+
+        #testimonial-widget-wrapper .testimonial-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        #testimonial-widget-wrapper .testimonial-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        #testimonial-widget-wrapper .testimonial-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #003047;
+            margin-bottom: 8px;
+        }
+
+        #testimonial-widget-wrapper .testimonial-header p {
+            font-size: 16px;
+            color: #718096;
+            line-height: 1.5;
+        }
+
+        #testimonial-widget-wrapper .testimonial-choice-buttons {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        #testimonial-widget-wrapper .testimonial-choice-btn {
+            flex: 1;
+            padding: 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        #testimonial-widget-wrapper .testimonial-choice-btn:hover {
+            border-color: #003047;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 48, 71, 0.2);
+        }
+
+        #testimonial-widget-wrapper .testimonial-choice-btn.active {
+            border-color: #003047;
+            background: #f0f7fa;
+        }
+
+        #testimonial-widget-wrapper .testimonial-choice-btn-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        #testimonial-widget-wrapper .testimonial-choice-btn-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        #testimonial-widget-wrapper .testimonial-form-section {
+            display: none;
+        }
+
+        #testimonial-widget-wrapper .testimonial-form-section.active {
+            display: block;
+        }
+
+        #testimonial-widget-wrapper .testimonial-form-group {
+            margin-bottom: 24px;
+        }
+
+        #testimonial-widget-wrapper .testimonial-form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        #testimonial-widget-wrapper .testimonial-form-input,
+        #testimonial-widget-wrapper .testimonial-form-textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        #testimonial-widget-wrapper .testimonial-form-input:focus,
+        #testimonial-widget-wrapper .testimonial-form-textarea:focus {
+            outline: none;
+            border-color: #003047;
+        }
+
+        #testimonial-widget-wrapper .testimonial-form-textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        #testimonial-widget-wrapper .testimonial-video-container {
+            margin-bottom: 24px;
+        }
+
+        #testimonial-widget-wrapper .testimonial-video-preview {
+            width: 100%;
+            border-radius: 8px;
+            background: #000;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        #testimonial-widget-wrapper .testimonial-video-preview.active {
+            display: block;
+        }
+
+        #testimonial-widget-wrapper .testimonial-video-controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        #testimonial-widget-wrapper .testimonial-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        #testimonial-widget-wrapper .testimonial-btn-primary {
+            background: #003047;
+            color: white;
+        }
+
+        #testimonial-widget-wrapper .testimonial-btn-primary:hover {
+            background: #002235;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 48, 71, 0.4);
+        }
+
+        #testimonial-widget-wrapper .testimonial-btn-secondary {
+            background: #e2e8f0;
+            color: #2d3748;
+        }
+
+        #testimonial-widget-wrapper .testimonial-btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        #testimonial-widget-wrapper .testimonial-btn-danger {
+            background: #f56565;
+            color: white;
+        }
+
+        #testimonial-widget-wrapper .testimonial-btn-danger:hover {
+            background: #e53e3e;
+        }
+
+        #testimonial-widget-wrapper .testimonial-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #testimonial-widget-wrapper .testimonial-submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: #003047;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        #testimonial-widget-wrapper .testimonial-submit-btn:hover {
+            background: #002235;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 48, 71, 0.4);
+        }
+
+        #testimonial-widget-wrapper .testimonial-submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #testimonial-widget-wrapper .testimonial-recording-indicator {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px;
+            background: #fed7d7;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        #testimonial-widget-wrapper .testimonial-recording-indicator.active {
+            display: flex;
+        }
+
+        #testimonial-widget-wrapper .testimonial-recording-dot {
+            width: 12px;
+            height: 12px;
+            background: #f56565;
+            border-radius: 50%;
+            animation: testimonial-pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes testimonial-pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        #testimonial-widget-wrapper .testimonial-success-message {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        #testimonial-widget-wrapper .testimonial-success-message.active {
+            display: block;
+        }
+
+        #testimonial-widget-wrapper .testimonial-success-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        #testimonial-widget-wrapper .testimonial-success-message h2 {
+            font-size: 24px;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        #testimonial-widget-wrapper .testimonial-success-message p {
+            font-size: 16px;
+            color: #718096;
+        }
+
+        #testimonial-widget-wrapper .testimonial-upload-progress {
+            display: none;
+            margin-top: 16px;
+            padding: 12px;
+            background: #ebf8ff;
+            border-radius: 8px;
+            text-align: center;
+            color: #2c5282;
+            font-weight: 600;
+        }
+
+        #testimonial-widget-wrapper .testimonial-upload-progress.active {
+            display: block;
+        }
+
+        @media (max-width: 640px) {
+            #testimonial-widget-wrapper .testimonial-container {
+                padding: 24px;
+            }
+
+            #testimonial-widget-wrapper .testimonial-choice-buttons {
+                flex-direction: column;
+            }
+
+            #testimonial-widget-wrapper .testimonial-header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+
+    <div class="testimonial-container">
+        <div class="testimonial-header">
+            <h1>Share Your Testimonial</h1>
+            <p>We'd love to hear about your experience! Choose how you'd like to share your feedback.</p>
+        </div>
+
+        <div id="testimonial-choiceSection">
+            <div class="testimonial-choice-buttons">
+                <button class="testimonial-choice-btn" onclick="testimonialSelectChoice('video')">
+                    <div class="testimonial-choice-btn-icon">🎥</div>
+                    <div class="testimonial-choice-btn-text">Record Video</div>
+                </button>
+                <button class="testimonial-choice-btn" onclick="testimonialSelectChoice('text')">
+                    <div class="testimonial-choice-btn-icon">✍️</div>
+                    <div class="testimonial-choice-btn-text">Write Testimonial</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Video Form -->
+        <div id="testimonial-videoForm" class="testimonial-form-section">
+            <div class="testimonial-form-group">
+                <label class="testimonial-form-label">Your Name *</label>
+                <input type="text" id="testimonial-videoName" class="testimonial-form-input" placeholder="Enter your name" required>
+            </div>
+
+            <div class="testimonial-form-group">
+                <label class="testimonial-form-label">Your Email *</label>
+                <input type="email" id="testimonial-videoEmail" class="testimonial-form-input" placeholder="Enter your email" required>
+            </div>
+
+            <div class="testimonial-video-container">
+                <div class="testimonial-recording-indicator" id="testimonial-recordingIndicator">
+                    <div class="testimonial-recording-dot"></div>
+                    <span>Recording...</span>
+                </div>
+                <video id="testimonial-videoPreview" class="testimonial-video-preview" autoplay muted playsinline></video>
+                <video id="testimonial-videoPlayback" class="testimonial-video-preview" controls playsinline></video>
+                
+                <div class="testimonial-video-controls">
+                    <button id="testimonial-startRecordBtn" class="testimonial-btn testimonial-btn-primary" onclick="testimonialStartRecording()">Start Recording</button>
+                    <button id="testimonial-stopRecordBtn" class="testimonial-btn testimonial-btn-danger" onclick="testimonialStopRecording()" style="display: none;">Stop Recording</button>
+                    <button id="testimonial-retakeBtn" class="testimonial-btn testimonial-btn-secondary" onclick="testimonialRetakeVideo()" style="display: none;">Retake</button>
+                </div>
+            </div>
+
+            <div id="testimonial-uploadProgress" class="testimonial-upload-progress">
+                Uploading to Google Drive...
+            </div>
+
+            <button id="testimonial-submitVideoBtn" class="testimonial-submit-btn" onclick="testimonialSubmitVideo()" disabled>Submit Video Testimonial</button>
+        </div>
+
+        <!-- Success Message -->
+        <div id="testimonial-successMessage" class="testimonial-success-message">
+            <div class="testimonial-success-icon">✅</div>
+            <h2>Thank You!</h2>
+            <p>Your video testimonial has been uploaded to Google Drive successfully.</p>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const API_URL = 'YOUR_DEPLOYMENT_URL/api/upload-to-drive'; // Replace with your actual URL
+            
+            let mediaRecorder;
+            let recordedChunks = [];
+            let stream;
+            let recordedBlob;
+
+            window.testimonialSelectChoice = function(type) {
+                if (type === 'text') {
+                    window.location.href = 'https://link.clickaio.com/widget/survey/fh33vQUMcy3pCwgIVk1r?notrack=true';
+                    return;
+                }
+                
+                document.getElementById('testimonial-choiceSection').style.display = 'none';
+                
+                if (type === 'video') {
+                    document.getElementById('testimonial-videoForm').classList.add('active');
+                }
+            };
+
+            window.testimonialStartRecording = async function() {
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({ 
+                        video: { 
+                            facingMode: 'user',
+                            width: { ideal: 1280 },
+                            height: { ideal: 720 }
+                        }, 
+                        audio: {
+                            echoCancellation: true,
+                            noiseSuppression: true
+                        }
+                    });
+
+                    const videoPreview = document.getElementById('testimonial-videoPreview');
+                    videoPreview.srcObject = stream;
+                    videoPreview.classList.add('active');
+
+                    document.getElementById('testimonial-videoPlayback').classList.remove('active');
+
+                    recordedChunks = [];
+                    
+                    // Use supported MIME type
+                    const options = { mimeType: 'video/webm;codecs=vp8,opus' };
+                    mediaRecorder = new MediaRecorder(stream, options);
+
+                    mediaRecorder.ondataavailable = (event) => {
+                        if (event.data.size > 0) {
+                            recordedChunks.push(event.data);
+                        }
+                    };
+
+                    mediaRecorder.onstop = () => {
+                        recordedBlob = new Blob(recordedChunks, { type: 'video/webm' });
+                        const videoUrl = URL.createObjectURL(recordedBlob);
+                        
+                        stream.getTracks().forEach(track => track.stop());
+                        
+                        const videoPlayback = document.getElementById('testimonial-videoPlayback');
+                        videoPlayback.src = videoUrl;
+                        videoPlayback.classList.add('active');
+                        videoPreview.classList.remove('active');
+
+                        document.getElementById('testimonial-submitVideoBtn').disabled = false;
+                    };
+
+                    mediaRecorder.start();
+
+                    document.getElementById('testimonial-startRecordBtn').style.display = 'none';
+                    document.getElementById('testimonial-stopRecordBtn').style.display = 'inline-block';
+                    document.getElementById('testimonial-recordingIndicator').classList.add('active');
+
+                } catch (error) {
+                    console.error('Error accessing media devices:', error);
+                    alert('Unable to access camera/microphone. Please check permissions and ensure you are using HTTPS.');
+                }
+            };
+
+            window.testimonialStopRecording = function() {
+                if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                    mediaRecorder.stop();
+                    
+                    document.getElementById('testimonial-stopRecordBtn').style.display = 'none';
+                    document.getElementById('testimonial-retakeBtn').style.display = 'inline-block';
+                    document.getElementById('testimonial-recordingIndicator').classList.remove('active');
+                }
+            };
+
+            window.testimonialRetakeVideo = function() {
+                recordedChunks = [];
+                recordedBlob = null;
+                
+                document.getElementById('testimonial-videoPlayback').classList.remove('active');
+                document.getElementById('testimonial-startRecordBtn').style.display = 'inline-block';
+                document.getElementById('testimonial-retakeBtn').style.display = 'none';
+                document.getElementById('testimonial-submitVideoBtn').disabled = true;
+            };
+
+            window.testimonialSubmitVideo = async function() {
+                const name = document.getElementById('testimonial-videoName').value.trim();
+                const email = document.getElementById('testimonial-videoEmail').value.trim();
+
+                if (!name || !email) {
+                    alert('Please fill in all required fields');
+                    return;
+                }
+
+                if (!recordedBlob) {
+                    alert('Please record a video first');
+                    return;
+                }
+
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(email)) {
+                    alert('Please enter a valid email address');
+                    return;
+                }
+
+                // Disable submit button and show loading state
+                const submitBtn = document.getElementById('testimonial-submitVideoBtn');
+                const uploadProgress = document.getElementById('testimonial-uploadProgress');
+                
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Uploading...';
+                uploadProgress.classList.add('active');
+
+                try {
+                    const formData = new FormData();
+                    formData.append('video', recordedBlob, `testimonial_${name.replace(/\s+/g, '_')}.webm`);
+                    formData.append('name', name);
+                    formData.append('email', email);
+
+                    // Upload to your secure API endpoint
+                    const response = await fetch(API_URL, {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const result = await response.json();
+
+                    if (response.ok && result.success) {
+                        console.log('Video uploaded successfully to Google Drive!');
+                        console.log('Google Drive Link:', result.driveLink);
+                        console.log('File ID:', result.fileId);
+                        
+                        testimonialShowSuccess();
+                    } else {
+                        throw new Error(result.error || 'Upload failed');
+                    }
+
+                } catch (error) {
+                    console.error('Error uploading video:', error);
+                    alert('Failed to upload video to Google Drive. Please check your internet connection and try again.');
+                    
+                    // Re-enable submit button
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Submit Video Testimonial';
+                    uploadProgress.classList.remove('active');
+                }
+            };
+
+            function testimonialShowSuccess() {
+                document.getElementById('testimonial-videoForm').classList.remove('active');
+                document.getElementById('testimonial-uploadProgress').classList.remove('active');
+                document.getElementById('testimonial-successMessage').classList.add('active');
+            }
+        })();
+    </script>
+</div>
